@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "blazemc",
+  "version": "${version}",
+  "name": "BlazeMC Client",
+  "description": "Premium legitimate Minecraft client with HUD editor, keystrokes, cosmetics, and performance optimizations.",
+  "authors": ["BlazeMC Team"],
+  "contact": {
+    "homepage": "https://blazemc.dev",
+    "sources": "https://github.com/blazemc/client"
+  },
+  "license": "MIT",
+  "icon": "assets/blazemc/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["com.blazemc.client.BlazeMCClient"]
+  },
+  "mixins": ["blazemc.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.18.0",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  },
+  "custom": {
+    "modmenu": {
+      "badges": ["library"],
+      "parent": {
+        "id": "blazemc",
+        "name": "BlazeMC Client",
+        "description": "Premium legitimate Minecraft client."
+      }
+    }
+  }
+}
