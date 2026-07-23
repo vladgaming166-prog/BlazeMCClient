@@ -1,6 +1,7 @@
 package com.blazemc.client.gui.components;
 
-import com.blazemc.client.gui.BlazeTheme;
+import com.blazemc.client.gui.design.DesignTokens;
+import com.blazemc.client.gui.design.UiRender;
 import com.blazemc.client.render.RenderUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -13,39 +14,32 @@ public class BlazeToggle extends AbstractWidget {
     private boolean value;
     private final Runnable onToggle;
 
-    public BlazeToggle(int x, int y, int width, int height, Component label, boolean initial, Runnable onToggle) {
-        super(x, y, width, height, label);
+    public BlazeToggle(int x, int y, int w, int h, Component label, boolean initial, Runnable onToggle) {
+        super(x, y, w, h, label);
         this.value = initial;
         this.onToggle = onToggle;
     }
 
     @Override
-    protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        int trackColor = value ? com.blazemc.client.util.ColorUtil.withAlpha(BlazeTheme.ACCENT, 0.8F) : BlazeTheme.LIGHT_GRAY;
-        int knobX = value ? getX() + getWidth() - 18 : getX() + 2;
-        RenderUtil.fillRounded(graphics, getX(), getY() + 4, getWidth(), getHeight() - 8, 10, trackColor);
-        RenderUtil.fillRounded(graphics, knobX, getY() + 2, 16, getHeight() - 4, 8, BlazeTheme.TEXT);
-        graphics.drawString(Minecraft.getInstance().font, getMessage(), getX() + getWidth() + 8, getY() + (getHeight() - 8) / 2, BlazeTheme.TEXT);
+    protected void renderWidget(GuiGraphics g, int mx, int my, float pt) {
+        int track = value ? DesignTokens.BORDER : DesignTokens.CARD;
+        int knobX = value ? getX() + getWidth() - 14 : getX() + 2;
+        RenderUtil.fillRounded(g, getX(), getY() + 5, getWidth(), getHeight() - 10, 8, track | 0xFF000000);
+        RenderUtil.fillRounded(g, knobX, getY() + 3, 12, getHeight() - 6, 6, DesignTokens.TEXT);
+        g.drawString(Minecraft.getInstance().font, getMessage(), getX() + getWidth() + 8,
+                getY() + (getHeight() - 8) / 2, DesignTokens.TEXT_SECONDARY);
     }
 
     @Override
-    public void onClick(MouseButtonEvent event, boolean doubleClick) {
+    public void onClick(MouseButtonEvent e, boolean dbl) {
         value = !value;
-        if (onToggle != null) {
-            onToggle.run();
-        }
+        if (onToggle != null) onToggle.run();
     }
 
-    public boolean getValue() {
-        return value;
-    }
-
-    public void setValue(boolean value) {
-        this.value = value;
-    }
+    public boolean getValue() { return value; }
 
     @Override
-    protected void updateWidgetNarration(NarrationElementOutput builder) {
-        builder.add(net.minecraft.client.gui.narration.NarratedElementType.TITLE, getMessage());
+    protected void updateWidgetNarration(NarrationElementOutput b) {
+        b.add(net.minecraft.client.gui.narration.NarratedElementType.TITLE, getMessage());
     }
 }

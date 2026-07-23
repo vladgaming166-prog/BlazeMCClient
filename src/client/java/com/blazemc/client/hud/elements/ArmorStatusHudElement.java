@@ -1,32 +1,28 @@
 package com.blazemc.client.hud.elements;
 
 import com.blazemc.client.hud.HudElement;
+import com.blazemc.client.performance.RenderCache;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 
-public class ArmorStatusHudElement extends HudElement {
+public final class ArmorStatusHudElement extends HudElement {
     public ArmorStatusHudElement(boolean defaultEnabled) {
-        super("armor", "Armor", 4, 200, defaultEnabled);
-        width = 100;
-        height = 48;
+        super("armor", "Armor", 6, 40, defaultEnabled);
     }
 
     @Override
     public void render(GuiGraphics graphics, float tickDelta) {
-        drawPremiumCard(graphics);
-        Minecraft client = Minecraft.getInstance();
-        if (client.player == null) return;
-        EquipmentSlot[] slots = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
-        int yOff = y + 4;
-        for (EquipmentSlot slot : slots) {
-            ItemStack stack = client.player.getItemBySlot(slot);
-            if (!stack.isEmpty()) {
-                graphics.renderItem(stack, x + 4, yOff);
-                graphics.renderItemDecorations(client.font, stack, x + 4, yOff);
-                yOff += 10;
+        String label = RenderCache.get("hud:armor", () -> {
+            var p = Minecraft.getInstance().player;
+            if (p == null) return "0 armor";
+            int n = 0;
+            for (EquipmentSlot s : EquipmentSlot.values()) {
+                if (s.getType() == EquipmentSlot.Type.HUMANOID_ARMOR && !p.getItemBySlot(s).isEmpty()) n++;
             }
-        }
+            return n + " armor";
+        });
+        drawPill(graphics, label);
     }
 }

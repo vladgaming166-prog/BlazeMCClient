@@ -21,7 +21,7 @@ public final class CrosshairEditorMod extends ModModule {
         }
         int cx = client.getWindow().getGuiScaledWidth() / 2;
         int cy = client.getWindow().getGuiScaledHeight() / 2;
-        graphics.fill(cx - 6, cy, cx + 7, cy + 1, BlazeTheme.ACCENT);
-        graphics.fill(cx, cy - 6, cx + 1, cy + 7, BlazeTheme.ACCENT);
+        graphics.fill(cx - 4, cy, cx + 5, cy + 1, BlazeTheme.TEXT);
+        graphics.fill(cx, cy - 4, cx + 1, cy + 5, BlazeTheme.TEXT);
     }
 }

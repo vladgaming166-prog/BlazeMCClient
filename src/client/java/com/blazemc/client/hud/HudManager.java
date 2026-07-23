@@ -1,10 +1,10 @@
 package com.blazemc.client.hud;
 
-import com.blazemc.client.animation.AnimatedFloat;
 import com.blazemc.client.config.BlazeConfig;
-import com.blazemc.client.gui.BlazeTheme;
+import com.blazemc.client.gui.design.DesignTokens;
+import com.blazemc.client.gui.design.UiRender;
 import com.blazemc.client.hud.elements.*;
-import com.blazemc.client.render.RenderUtil;
+import com.blazemc.client.performance.RenderCache;
 import com.blazemc.client.util.ColorUtil;
 import com.blazemc.client.util.MathUtil;
 import com.google.gson.JsonArray;
@@ -30,14 +30,13 @@ public final class HudManager {
     private static boolean editorMode;
     private static boolean resizing;
     private static Path hudFile;
-    private static String activeLayout = "default";
+    private static int enabledCount;
 
     private HudManager() {
     }
 
     public static void initialize() {
         hudFile = FabricLoader.getInstance().getConfigDir().resolve("blazemc").resolve("hud.json");
-
         ELEMENTS.clear();
         ELEMENTS.add(new FpsHudElement(false));
         ELEMENTS.add(new CpsHudElement(false));
@@ -54,30 +53,43 @@ public final class HudManager {
         ELEMENTS.add(new SessionTimeHudElement(false));
         ELEMENTS.add(new ServerIpHudElement(false));
         ELEMENTS.add(new MemoryUsageHudElement(false));
-
-        applyDefaultPositions();
+        applyDefaults();
         load();
+        recountEnabled();
     }
 
-    private static void applyDefaultPositions() {
-        findElement("ping").ifPresent(e -> { e.setPosition(4, 4); e.resizeTo(58, 16); });
-        findElement("combo").ifPresent(e -> { e.setPosition(4, 24); e.resizeTo(64, 16); });
+    private static void applyDefaults() {
+        for (HudElement el : ELEMENTS) {
+            boolean on = el.getId().equals("ping") || el.getId().equals("combo");
+            el.setEnabled(on);
+        }
+        findElement("ping").ifPresent(e -> e.setPosition(6, 6));
+        findElement("combo").ifPresent(e -> e.setPosition(6, 24));
+    }
+
+    private static void recountEnabled() {
+        enabledCount = 0;
+        for (HudElement el : ELEMENTS) if (el.isEnabled()) enabledCount++;
     }
 
     public static void tick() {
+        RenderCache.nextFrame();
         for (HudElement element : ELEMENTS) {
-            element.tick();
+            if (element.isEnabled() || editorMode) element.tick();
         }
-        if (BlazeConfig.getBoolean("general.auto_save", true)) {
-            if (editorMode || dragging != null) save();
+        if (BlazeConfig.getBoolean("general.auto_save", true) && (editorMode || dragging != null)) {
+            save();
         }
     }
 
     public static void render(GuiGraphics graphics, DeltaTracker tickCounter) {
         if (!BlazeConfig.getBoolean("hud.enabled", true)) return;
+        if (enabledCount == 0 && !editorMode) return;
+
+        UiRender.beginFrame(RenderCache.frame());
         float delta = tickCounter.getGameTimeDeltaTicks();
 
-        if (editorMode && BlazeConfig.getBoolean("hud.grid_overlay", true)) {
+        if (editorMode && BlazeConfig.getBoolean("hud.grid_overlay", false)) {
             renderGrid(graphics);
         }
 
@@ -87,38 +99,25 @@ public final class HudManager {
             }
         }
 
-        if (editorMode) {
-            renderEditorOverlay(graphics);
-        }
+        if (editorMode) renderEditorOverlay(graphics);
     }
 
     private static void renderGrid(GuiGraphics graphics) {
-        Minecraft client = Minecraft.getInstance();
-        int sw = client.getWindow().getGuiScaledWidth();
-        int sh = client.getWindow().getGuiScaledHeight();
-        int grid = BlazeConfig.getInt("hud.grid_size", 8);
-        int color = ColorUtil.withAlpha(BlazeTheme.ACCENT, 0.06F);
-        for (int x = 0; x < sw; x += grid) {
-            graphics.fill(x, 0, x + 1, sh, color);
-        }
-        for (int y = 0; y < sh; y += grid) {
-            graphics.fill(0, y, sw, y + 1, color);
-        }
+        Minecraft c = Minecraft.getInstance();
+        int sw = c.getWindow().getGuiScaledWidth();
+        int sh = c.getWindow().getGuiScaledHeight();
+        int grid = BlazeConfig.getInt("hud.grid_size", 4);
+        int color = ColorUtil.withAlpha(DesignTokens.BORDER, 0.18F);
+        for (int x = 0; x < sw; x += grid) graphics.fill(x, 0, x + 1, sh, color);
+        for (int y = 0; y < sh; y += grid) graphics.fill(0, y, sw, y + 1, color);
     }
 
     private static void renderEditorOverlay(GuiGraphics graphics) {
-        Minecraft client = Minecraft.getInstance();
-        int sw = client.getWindow().getGuiScaledWidth();
-        RenderUtil.drawGlassPanel(graphics, sw / 2 - 90, 4, 180, 18, 5, 0.85F);
-        graphics.drawCenteredString(client.font, "HUD Editor — drag corners to resize", sw / 2, 9, BlazeTheme.ACCENT);
-
-        for (HudElement element : ELEMENTS) {
-            if (!element.isEnabled()) continue;
-            int outline = ColorUtil.withAlpha(BlazeTheme.ACCENT, 0.55F);
-            RenderUtil.drawRoundedBorder(graphics, element.getX() - 1, element.getY() - 1,
-                    element.getWidth() + 2, element.getHeight() + 2, BlazeTheme.HUD_RADIUS, outline);
-            RenderUtil.fillRounded(graphics, element.getX() + element.getWidth() - 5,
-                    element.getY() + element.getHeight() - 5, 5, 5, 2, BlazeTheme.ACCENT);
+        for (HudElement el : ELEMENTS) {
+            if (!el.isEnabled()) continue;
+            UiRender.drawThinBorder(graphics, el.getX() - 1, el.getY() - 1,
+                    el.getWidth() + 2, el.getHeight() + 2, DesignTokens.HUD_RADIUS,
+                    DesignTokens.border(0.7F));
         }
     }
 
@@ -128,17 +127,14 @@ public final class HudManager {
         if (!mode) save();
     }
 
-    public static boolean isEditorMode() {
-        return editorMode;
-    }
+    public static boolean isEditorMode() { return editorMode; }
 
     public static boolean handleMouseClick(double mx, double my, int button) {
         if (!editorMode) return false;
         for (int i = ELEMENTS.size() - 1; i >= 0; i--) {
             HudElement el = ELEMENTS.get(i);
             if (!el.isEnabled()) continue;
-            if (MathUtil.inRect(mx, my, el.getX() + el.getWidth() - 6,
-                    el.getY() + el.getHeight() - 6, 6, 6)) {
+            if (MathUtil.inRect(mx, my, el.getX() + el.getWidth() - 5, el.getY() + el.getHeight() - 5, 5, 5)) {
                 resizing = true;
                 dragging = el;
                 lastMouseX = mx;
@@ -157,8 +153,7 @@ public final class HudManager {
 
     public static boolean handleMouseDrag(double mx, double my) {
         if (!editorMode || dragging == null) return false;
-        double dx = mx - lastMouseX;
-        double dy = my - lastMouseY;
+        double dx = mx - lastMouseX, dy = my - lastMouseY;
         if (resizing) dragging.resize((int) dx, (int) dy);
         else dragging.drag(mx, my, dx, dy, true);
         lastMouseX = mx;
@@ -173,44 +168,34 @@ public final class HudManager {
     }
 
     public static void resetLayout() {
-        for (HudElement el : ELEMENTS) {
-            el.setEnabled(el.getId().equals("ping") || el.getId().equals("combo"));
-        }
-        applyDefaultPositions();
+        applyDefaults();
         save();
+        recountEnabled();
     }
 
     public static void exportLayout() {
         try {
-            Path out = FabricLoader.getInstance().getConfigDir().resolve("blazemc").resolve("hud_export.json");
-            saveTo(out);
-        } catch (IOException ignored) {
-        }
+            saveTo(FabricLoader.getInstance().getConfigDir().resolve("blazemc").resolve("hud_export.json"));
+        } catch (IOException ignored) {}
     }
 
     public static void importLayout() {
         try {
             Path in = FabricLoader.getInstance().getConfigDir().resolve("blazemc").resolve("hud_export.json");
             if (Files.exists(in)) loadFrom(in);
-        } catch (IOException ignored) {
-        }
+            recountEnabled();
+        } catch (IOException ignored) {}
     }
 
-    public static List<HudElement> getElements() {
-        return List.copyOf(ELEMENTS);
-    }
+    public static List<HudElement> getElements() { return List.copyOf(ELEMENTS); }
 
     public static void save() {
-        try {
-            saveTo(hudFile);
-        } catch (IOException ignored) {
-        }
+        try { saveTo(hudFile); } catch (IOException ignored) {}
     }
 
     private static void saveTo(Path file) throws IOException {
         Files.createDirectories(file.getParent());
         JsonObject root = new JsonObject();
-        root.addProperty("layout", activeLayout);
         JsonArray arr = new JsonArray();
         for (HudElement el : ELEMENTS) arr.add(el.toJson());
         root.add("elements", arr);
@@ -219,21 +204,16 @@ public final class HudManager {
 
     public static void load() {
         if (!Files.exists(hudFile)) return;
-        try {
-            loadFrom(hudFile);
-        } catch (IOException ignored) {
-        }
+        try { loadFrom(hudFile); recountEnabled(); } catch (IOException ignored) {}
     }
 
     private static void loadFrom(Path file) throws IOException {
         JsonObject root = JsonParser.parseString(Files.readString(file, StandardCharsets.UTF_8)).getAsJsonObject();
-        if (root.has("layout")) activeLayout = root.get("layout").getAsString();
         if (!root.has("elements")) return;
         JsonArray arr = root.getAsJsonArray("elements");
         for (int i = 0; i < arr.size(); i++) {
             JsonObject obj = arr.get(i).getAsJsonObject();
-            String id = obj.get("id").getAsString();
-            findElement(id).ifPresent(el -> el.fromJson(obj));
+            findElement(obj.get("id").getAsString()).ifPresent(el -> el.fromJson(obj));
         }
     }
 

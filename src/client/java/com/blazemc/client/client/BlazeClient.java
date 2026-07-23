@@ -21,7 +21,7 @@ import org.lwjgl.glfw.GLFW;
 public final class BlazeClient {
     public static final String MOD_ID = "blazemc";
     public static final String NAME = "BlazeMC Client";
-    public static final String VERSION = "2.0.0";
+    public static final String VERSION = "2.1.0";
 
     private static KeyMapping clientGuiKey;
     private static boolean initialized;
@@ -68,7 +68,7 @@ public final class BlazeClient {
             KeystrokesRenderer.render(context, tickDelta);
         });
 
-        NotificationManager.show("BlazeMC", "Client v" + VERSION + " loaded");
+        NotificationManager.show("BlazeMC", "Ready");
     }
 
     public static void openClientGui(Minecraft client) {

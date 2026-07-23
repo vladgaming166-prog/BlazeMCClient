@@ -1,24 +1,23 @@
 package com.blazemc.client.gui;
 
 import com.blazemc.client.config.BlazeConfig;
-import com.blazemc.client.util.ColorUtil;
+import com.blazemc.client.gui.design.DesignTokens;
 
+/**
+ * Monochrome theme — accent is always white. Presets adjust card contrast only.
+ */
 public final class ThemeManager {
     public enum Preset {
-        DEFAULT_GREEN("Default Green", 0xFF32D74B),
-        EMERALD("Emerald", 0xFF50C878),
-        BLUE("Blue", 0xFF0A84FF),
-        PURPLE("Purple", 0xFFBF5AF2),
-        RED("Red", 0xFFFF453A),
-        ORANGE("Orange", 0xFFFF9F0A),
-        WHITE("White", 0xFFF5F5F7);
+        DARK("Dark", 0xFF17181B),
+        CHARCOAL("Charcoal", 0xFF1C1D21),
+        SLATE("Slate", 0xFF141518);
 
         public final String label;
-        public final int accent;
+        public final int card;
 
-        Preset(String label, int accent) {
+        Preset(String label, int card) {
             this.label = label;
-            this.accent = accent;
+            this.card = card;
         }
     }
 
@@ -26,46 +25,15 @@ public final class ThemeManager {
     }
 
     public static int accent() {
-        String custom = BlazeConfig.getString("theme.custom_color", "");
-        if (!custom.isEmpty()) {
-            try {
-                return ColorUtil.fromHex(custom);
-            } catch (Exception ignored) {
-            }
-        }
-        return getPreset().accent;
-    }
-
-    public static int dark() {
-        return 0xFF1A1A1A;
-    }
-
-    public static int darker() {
-        return 0xFF0D0D0D;
-    }
-
-    public static int gray() {
-        return 0xFF2A2A2A;
-    }
-
-    public static int lightGray() {
-        return 0xFF3A3A3A;
-    }
-
-    public static int text() {
-        return 0xFFE8E8E8;
-    }
-
-    public static int textMuted() {
-        return 0xFF9A9A9A;
+        return DesignTokens.ACCENT;
     }
 
     public static Preset getPreset() {
-        String id = BlazeConfig.getString("theme.preset", Preset.DEFAULT_GREEN.name());
+        String id = BlazeConfig.getString("theme.preset", Preset.DARK.name());
         try {
             return Preset.valueOf(id);
         } catch (IllegalArgumentException e) {
-            return Preset.DEFAULT_GREEN;
+            return Preset.DARK;
         }
     }
 
@@ -75,12 +43,10 @@ public final class ThemeManager {
     }
 
     public static void setCustomColor(String hex) {
-        BlazeConfig.set("theme.custom_color", hex);
-        BlazeTheme.refresh();
+        BlazeConfig.set("theme.custom_color", "");
     }
 
     public static void clearCustomColor() {
         BlazeConfig.set("theme.custom_color", "");
-        BlazeTheme.refresh();
     }
 }

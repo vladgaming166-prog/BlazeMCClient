@@ -1,32 +1,26 @@
 package com.blazemc.client.gui;
 
-import com.blazemc.client.util.ColorUtil;
+import com.blazemc.client.gui.design.DesignTokens;
 
-/**
- * Live theme colors — always read through this or ThemeManager for recolor support.
- */
+/** @deprecated Use {@link DesignTokens} directly. Kept for compile compatibility. */
 public final class BlazeTheme {
-    public static int ACCENT = ThemeManager.accent();
-    public static final int DARK = ThemeManager.dark();
-    public static final int DARKER = ThemeManager.darker();
-    public static final int GRAY = ThemeManager.gray();
-    public static final int LIGHT_GRAY = ThemeManager.lightGray();
-    public static final int TEXT = ThemeManager.text();
-    public static final int TEXT_MUTED = ThemeManager.textMuted();
+    public static int ACCENT = DesignTokens.ACCENT;
+    public static final int DARK = DesignTokens.CARD;
+    public static final int DARKER = DesignTokens.BG;
+    public static final int GRAY = DesignTokens.CARD;
+    public static final int LIGHT_GRAY = DesignTokens.BORDER;
+    public static final int TEXT = DesignTokens.TEXT;
+    public static final int TEXT_MUTED = DesignTokens.TEXT_SECONDARY;
 
-    public static final int CORNER_RADIUS = 8;
-    public static final int BUTTON_RADIUS = 6;
-    public static final int CARD_PADDING = 10;
-    public static final int HUD_RADIUS = 5;
+    public static final int CORNER_RADIUS = DesignTokens.RADIUS_LG;
+    public static final int BUTTON_RADIUS = DesignTokens.RADIUS_MD;
+    public static final int CARD_PADDING = DesignTokens.SPACE_MD;
+    public static final int HUD_RADIUS = DesignTokens.HUD_RADIUS;
 
     private BlazeTheme() {
     }
 
     public static void refresh() {
-        ACCENT = ThemeManager.accent();
-    }
-
-    public static int accent(float alpha) {
-        return ColorUtil.withAlpha(ACCENT, alpha);
+        ACCENT = DesignTokens.ACCENT;
     }
 }

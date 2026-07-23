@@ -1,26 +1,24 @@
 package com.blazemc.client.hud.elements;
 
 import com.blazemc.client.hud.HudElement;
+import com.blazemc.client.performance.RenderCache;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.util.Mth;
 
-public class SpeedHudElement extends HudElement {
+public final class SpeedHudElement extends HudElement {
     public SpeedHudElement(boolean defaultEnabled) {
-        super("speed", "Speed", 4, 240, defaultEnabled);
-        width = 90;
+        super("speed", "Speed", 6, 40, defaultEnabled);
     }
 
     @Override
     public void render(GuiGraphics graphics, float tickDelta) {
-        drawPremiumCard(graphics);
-        Minecraft client = Minecraft.getInstance();
-        if (client.player == null) {
-            drawLabel(graphics, "Speed: 0");
-            return;
-        }
-        double speed = Mth.sqrt((float) (client.player.getDeltaMovement().x * client.player.getDeltaMovement().x
-                + client.player.getDeltaMovement().z * client.player.getDeltaMovement().z)) * 20.0;
-        drawLabel(graphics, String.format("Speed: %.1f", speed));
+        drawPill(graphics, RenderCache.get("hud:speed", () -> {
+            var p = Minecraft.getInstance().player;
+            if (p == null) return "0.0";
+            double s = Mth.sqrt((float) (p.getDeltaMovement().x * p.getDeltaMovement().x
+                    + p.getDeltaMovement().z * p.getDeltaMovement().z)) * 20.0;
+            return String.format("%.1f", s);
+        }));
     }
 }

@@ -1,6 +1,6 @@
 package com.blazemc.client.gui.components;
 
-import com.blazemc.client.gui.BlazeTheme;
+import com.blazemc.client.gui.design.DesignTokens;
 import com.blazemc.client.render.RenderUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -13,57 +13,40 @@ import java.util.function.Consumer;
 
 public class BlazeSlider extends AbstractWidget {
     private double value;
-    private final double min;
-    private final double max;
+    private final double min, max;
     private final Consumer<Double> onChange;
 
-    public BlazeSlider(int x, int y, int width, int height, Component label, double min, double max, double initial, Consumer<Double> onChange) {
-        super(x, y, width, height, label);
-        this.min = min;
-        this.max = max;
-        this.value = initial;
-        this.onChange = onChange;
+    public BlazeSlider(int x, int y, int w, int h, Component label, double min, double max, double init, Consumer<Double> onChange) {
+        super(x, y, w, h, label);
+        this.min = min; this.max = max; this.value = init; this.onChange = onChange;
     }
 
     @Override
-    protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        RenderUtil.fillRounded(graphics, getX(), getY() + getHeight() / 2 - 2, getWidth(), 4, 2, BlazeTheme.LIGHT_GRAY);
-        int fillWidth = (int) (getWidth() * getNormalized());
-        RenderUtil.fillRounded(graphics, getX(), getY() + getHeight() / 2 - 2, fillWidth, 4, 2, BlazeTheme.ACCENT);
-        int knobX = getX() + fillWidth - 4;
-        RenderUtil.fillRounded(graphics, knobX, getY() + getHeight() / 2 - 6, 8, 12, 4, BlazeTheme.TEXT);
-        String text = getMessage().getString() + ": " + String.format("%.2f", value);
-        graphics.drawString(Minecraft.getInstance().font, text, getX(), getY() - 10, BlazeTheme.TEXT_MUTED);
+    protected void renderWidget(GuiGraphics g, int mx, int my, float pt) {
+        RenderUtil.fillRounded(g, getX(), getY() + getHeight() / 2 - 1, getWidth(), 2, 1, DesignTokens.BORDER);
+        int fw = (int) (getWidth() * norm());
+        RenderUtil.fillRounded(g, getX(), getY() + getHeight() / 2 - 1, fw, 2, 1, DesignTokens.TEXT);
+        RenderUtil.fillRounded(g, getX() + fw - 3, getY() + getHeight() / 2 - 4, 6, 8, 3, DesignTokens.TEXT);
+        g.drawString(Minecraft.getInstance().font, getMessage().getString() + " " + String.format("%.1f", value),
+                getX(), getY() - 10, DesignTokens.TEXT_SECONDARY);
     }
 
-    private double getNormalized() {
-        return (value - min) / (max - min);
+    private double norm() { return (value - min) / (max - min); }
+
+    @Override
+    public void onClick(MouseButtonEvent e, boolean dbl) { update(e.x()); }
+
+    @Override
+    protected void onDrag(MouseButtonEvent e, double dx, double dy) { update(e.x()); }
+
+    private void update(double mx) {
+        double n = Math.max(0, Math.min(1, (mx - getX()) / getWidth()));
+        value = min + n * (max - min);
+        if (onChange != null) onChange.accept(value);
     }
 
     @Override
-    public void onClick(MouseButtonEvent event, boolean doubleClick) {
-        updateValue(event.x());
-    }
-
-    @Override
-    protected void onDrag(MouseButtonEvent event, double dragX, double dragY) {
-        updateValue(event.x());
-    }
-
-    private void updateValue(double mouseX) {
-        double normalized = (mouseX - getX()) / getWidth();
-        value = min + Math.max(0, Math.min(1, normalized)) * (max - min);
-        if (onChange != null) {
-            onChange.accept(value);
-        }
-    }
-
-    public double getValue() {
-        return value;
-    }
-
-    @Override
-    protected void updateWidgetNarration(NarrationElementOutput builder) {
-        builder.add(net.minecraft.client.gui.narration.NarratedElementType.TITLE, getMessage());
+    protected void updateWidgetNarration(NarrationElementOutput b) {
+        b.add(net.minecraft.client.gui.narration.NarratedElementType.TITLE, getMessage());
     }
 }

@@ -35,7 +35,7 @@ public final class AnimatedFloat {
             return;
         }
         float progress = Math.min(1.0F, delta * speed);
-        float eased = easing.apply(progress);
+        float eased = com.blazemc.client.animation.Easing.easeOutCubic(progress);
         current += (target - current) * eased;
     }
 

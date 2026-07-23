@@ -1,30 +1,18 @@
 package com.blazemc.client.render;
 
-import com.blazemc.client.config.BlazeConfig;
-import com.blazemc.client.gui.BlazeTheme;
+import com.blazemc.client.gui.design.DesignTokens;
 import com.blazemc.client.util.ColorUtil;
 import net.minecraft.client.gui.GuiGraphics;
 
+/** Lightweight backdrop — single gradient, no multi-pass blur. */
 public final class BlurRenderer {
-    private BlurRenderer() {
-    }
+    private BlurRenderer() {}
 
-    public static void renderBackdrop(GuiGraphics graphics, int width, int height, float strength) {
-        float opacity = (float) BlazeConfig.getDouble("graphics.glass_opacity", 0.65);
-        int layers = Math.max(1, Math.round(strength));
-        for (int i = layers; i >= 1; i--) {
-            float layerAlpha = opacity * 0.06F * i;
-            graphics.fill(0, 0, width, height, ColorUtil.withAlpha(BlazeTheme.DARKER, layerAlpha));
-        }
-        graphics.fillGradient(0, 0, width, height,
-                ColorUtil.withAlpha(BlazeTheme.DARKER, 0.6F),
-                ColorUtil.withAlpha(BlazeTheme.DARK, 0.82F));
-    }
-
-    public static void renderPanelBlur(GuiGraphics graphics, int x, int y, int w, int h, int radius) {
-        for (int i = 2; i >= 1; i--) {
-            RenderUtil.fillRounded(graphics, x - i, y - i, w + i * 2, h + i * 2, radius + i,
-                    ColorUtil.withAlpha(BlazeTheme.DARKER, 0.08F * i));
-        }
+    public static void renderBackdrop(GuiGraphics g, int w, int h, float strength) {
+        g.fill(0, 0, w, h, DesignTokens.BG);
+        float a = Math.min(1.0F, 0.5F + strength * 0.03F);
+        g.fillGradient(0, 0, w, h,
+                ColorUtil.withAlpha(DesignTokens.BG, a),
+                ColorUtil.withAlpha(0xFF0A0A0B, a));
     }
 }
