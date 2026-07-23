@@ -1,6 +1,7 @@
 package com.blazemc.client.client;
 
 import com.blazemc.client.config.BlazeConfig;
+import com.blazemc.client.crosshair.CrosshairManager;
 import com.blazemc.client.config.ProfileManager;
 import com.blazemc.client.cosmetics.CosmeticsManager;
 import com.blazemc.client.event.EventBus;
@@ -21,7 +22,7 @@ import org.lwjgl.glfw.GLFW;
 public final class BlazeClient {
     public static final String MOD_ID = "blazemc";
     public static final String NAME = "BlazeMC Client";
-    public static final String VERSION = "2.1.0";
+    public static final String VERSION = "2.2.0";
 
     private static KeyMapping clientGuiKey;
     private static boolean initialized;
@@ -37,6 +38,7 @@ public final class BlazeClient {
 
         BlazeConfig.load();
         ProfileManager.load();
+        CrosshairManager.load();
         ModManager.initialize();
         HudManager.initialize();
         KeystrokesRenderer.initialize();

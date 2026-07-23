@@ -36,7 +36,7 @@ public final class RenderUtil {
 
     public static void drawGlassPanel(GuiGraphics graphics, int x, int y, int width, int height, int radius, float opacity) {
         int bg = ColorUtil.withAlpha(ColorUtil.DARK, opacity * 0.85F);
-        int border = ColorUtil.withAlpha(ColorUtil.ACCENT, opacity * 0.25F);
+        int border = ColorUtil.withAlpha(ColorUtil.GRAY, opacity * 0.5F);
         fillRounded(graphics, x, y, width, height, radius, bg);
         drawRoundedBorder(graphics, x, y, width, height, radius, border);
     }

@@ -1,59 +1,70 @@
 package com.blazemc.client.gui.design;
 
+import com.blazemc.client.render.BlurRenderer;
 import com.blazemc.client.render.RenderUtil;
 import com.blazemc.client.util.ColorUtil;
 import net.minecraft.client.gui.GuiGraphics;
 
-/**
- * Optimized UI drawing — minimal draw calls, no glow, thin borders only.
- */
 public final class UiRender {
-    private static int lastBlurFrame = -1;
-    private static boolean blurDrawnThisFrame;
+    private static int frame;
 
-    private UiRender() {
+    private UiRender() {}
+
+    public static void beginFrame(int f) {
+        frame = f;
     }
 
-    public static void beginFrame(int frameId) {
-        if (frameId != lastBlurFrame) {
-            lastBlurFrame = frameId;
-            blurDrawnThisFrame = false;
-        }
+    public static int frame() {
+        return frame;
     }
 
     public static void fillBackdrop(GuiGraphics g, int w, int h) {
-        g.fill(0, 0, w, h, DesignTokens.BG);
-        g.fillGradient(0, 0, w, h,
-                ColorUtil.withAlpha(DesignTokens.BG, 0.92F),
-                ColorUtil.withAlpha(0xFF0A0A0B, 0.98F));
+        BlurRenderer.renderBackdrop(g, w, h, 1.0F);
+    }
+
+    public static void dimWorld(GuiGraphics g, int w, int h, float strength) {
+        g.fill(0, 0, w, h, ColorUtil.withAlpha(0xFF000000, strength * 0.45F));
+    }
+
+    public static void glassPanel(GuiGraphics g, int x, int y, int w, int h, float alpha) {
+        RenderUtil.fillRounded(g, x, y, w, h, DesignTokens.RADIUS, DesignTokens.panel(alpha * 0.82F));
+        thinBorder(g, x, y, w, h, DesignTokens.RADIUS, DesignTokens.border(alpha * 0.9F));
     }
 
     public static void fillGlass(GuiGraphics g, int x, int y, int w, int h, int radius, float alpha) {
-        RenderUtil.fillRounded(g, x, y, w, h, radius, DesignTokens.card(alpha * 0.88F));
-        drawThinBorder(g, x, y, w, h, radius, DesignTokens.border(alpha * 0.9F));
+        RenderUtil.fillRounded(g, x, y, w, h, radius, DesignTokens.panel(alpha * 0.82F));
+        thinBorder(g, x, y, w, h, radius, DesignTokens.border(alpha * 0.85F));
+    }
+
+    public static void card(GuiGraphics g, int x, int y, int w, int h, float alpha) {
+        RenderUtil.fillRounded(g, x, y, w, h, DesignTokens.RADIUS_SM, DesignTokens.card(alpha));
+        thinBorder(g, x, y, w, h, DesignTokens.RADIUS_SM, DesignTokens.border(alpha * 0.85F));
     }
 
     public static void fillCard(GuiGraphics g, int x, int y, int w, int h, int radius, float alpha) {
         RenderUtil.fillRounded(g, x, y, w, h, radius, DesignTokens.card(alpha));
-        drawThinBorder(g, x, y, w, h, radius, DesignTokens.border(alpha * 0.85F));
+        thinBorder(g, x, y, w, h, radius, DesignTokens.border(alpha * 0.85F));
+    }
+
+    public static void hudPill(GuiGraphics g, int x, int y, int w, int h, float alpha) {
+        RenderUtil.fillRounded(g, x, y, w, h, DesignTokens.RADIUS_SM, DesignTokens.card(alpha * 0.7F));
+        thinBorder(g, x, y, w, h, DesignTokens.RADIUS_SM, DesignTokens.border(alpha * 0.5F));
     }
 
     public static void fillHudPill(GuiGraphics g, int x, int y, int w, int h, float alpha) {
-        RenderUtil.fillRounded(g, x, y, w, h, DesignTokens.HUD_RADIUS, DesignTokens.card(alpha * 0.72F));
-        drawThinBorder(g, x, y, w, h, DesignTokens.HUD_RADIUS, DesignTokens.border(alpha * 0.55F));
+        hudPill(g, x, y, w, h, alpha);
     }
 
-    public static void drawThinBorder(GuiGraphics g, int x, int y, int w, int h, int radius, int color) {
-        RenderUtil.drawRoundedBorder(g, x, y, w, h, radius, color);
+    public static void thinBorder(GuiGraphics g, int x, int y, int w, int h, int r, int color) {
+        RenderUtil.drawRoundedBorder(g, x, y, w, h, r, color);
     }
 
-    public static void fillSidebarItem(GuiGraphics g, int x, int y, int w, int h, boolean selected, float hover) {
-        int bg = selected
-                ? ColorUtil.withAlpha(DesignTokens.BORDER, 0.95F)
-                : ColorUtil.withAlpha(DesignTokens.CARD, 0.4F + hover * 0.35F);
+    public static void drawThinBorder(GuiGraphics g, int x, int y, int w, int h, int r, int color) {
+        thinBorder(g, x, y, w, h, r, color);
+    }
+
+    public static void sidebarItem(GuiGraphics g, int x, int y, int w, int h, boolean selected) {
+        int bg = selected ? DesignTokens.border(0.95F) : DesignTokens.card(0.35F);
         RenderUtil.fillRounded(g, x, y, w, h, DesignTokens.RADIUS_SM, bg);
-        if (selected) {
-            g.fill(x, y + 2, x + 2, y + h - 2, DesignTokens.ACCENT);
-        }
     }
 }

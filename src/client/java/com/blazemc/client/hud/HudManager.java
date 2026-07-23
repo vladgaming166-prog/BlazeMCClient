@@ -40,7 +40,7 @@ public final class HudManager {
         ELEMENTS.clear();
         ELEMENTS.add(new FpsHudElement(false));
         ELEMENTS.add(new CpsHudElement(false));
-        ELEMENTS.add(new PingHudElement(true));
+        ELEMENTS.add(new PingHudElement(false));
         ELEMENTS.add(new CoordinatesHudElement(false));
         ELEMENTS.add(new DirectionHudElement(false));
         ELEMENTS.add(new ClockHudElement(false));
@@ -49,7 +49,7 @@ public final class HudManager {
         ELEMENTS.add(new SpeedHudElement(false));
         ELEMENTS.add(new BiomeHudElement(false));
         ELEMENTS.add(new ReachDisplayHudElement(false));
-        ELEMENTS.add(new ComboCounterHudElement(true));
+        ELEMENTS.add(new ComboCounterHudElement(false));
         ELEMENTS.add(new SessionTimeHudElement(false));
         ELEMENTS.add(new ServerIpHudElement(false));
         ELEMENTS.add(new MemoryUsageHudElement(false));
@@ -59,12 +59,7 @@ public final class HudManager {
     }
 
     private static void applyDefaults() {
-        for (HudElement el : ELEMENTS) {
-            boolean on = el.getId().equals("ping") || el.getId().equals("combo");
-            el.setEnabled(on);
-        }
-        findElement("ping").ifPresent(e -> e.setPosition(6, 6));
-        findElement("combo").ifPresent(e -> e.setPosition(6, 24));
+        for (HudElement el : ELEMENTS) el.setEnabled(false);
     }
 
     private static void recountEnabled() {
