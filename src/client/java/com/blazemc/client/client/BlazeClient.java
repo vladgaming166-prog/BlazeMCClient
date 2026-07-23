@@ -4,7 +4,8 @@ import com.blazemc.client.config.BlazeConfig;
 import com.blazemc.client.config.ProfileManager;
 import com.blazemc.client.cosmetics.CosmeticsManager;
 import com.blazemc.client.event.EventBus;
-import com.blazemc.client.gui.screen.BlazeMainMenuScreen;
+import com.blazemc.client.gui.NotificationManager;
+import com.blazemc.client.gui.screen.BlazeClientGui;
 import com.blazemc.client.hud.HudManager;
 import com.blazemc.client.hud.keystrokes.KeystrokesRenderer;
 import com.blazemc.client.mods.ModManager;
@@ -20,10 +21,9 @@ import org.lwjgl.glfw.GLFW;
 public final class BlazeClient {
     public static final String MOD_ID = "blazemc";
     public static final String NAME = "BlazeMC Client";
-    public static final String VERSION = "1.0.0";
+    public static final String VERSION = "2.0.0";
 
-    private static KeyMapping hudEditorKey;
-    private static KeyMapping settingsKey;
+    private static KeyMapping clientGuiKey;
     private static boolean initialized;
 
     private BlazeClient() {
@@ -42,15 +42,11 @@ public final class BlazeClient {
         KeystrokesRenderer.initialize();
         CosmeticsManager.initialize();
         PerformanceManager.initialize();
+        NotificationManager.initialize();
 
-        hudEditorKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
-                "key.blazemc.hud_editor",
-                GLFW.GLFW_KEY_H,
-                KeyMapping.Category.MISC
-        ));
-        settingsKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
-                "key.blazemc.settings",
-                GLFW.GLFW_KEY_O,
+        clientGuiKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+                "key.blazemc.client_gui",
+                GLFW.GLFW_KEY_RIGHT_SHIFT,
                 KeyMapping.Category.MISC
         ));
 
@@ -59,13 +55,11 @@ public final class BlazeClient {
             HudManager.tick();
             ModManager.tick();
             PerformanceManager.tick();
+            NotificationManager.tick();
             BlazeConfig.autoSaveIfNeeded();
 
-            while (hudEditorKey.consumeClick()) {
-                HudManager.toggleEditor();
-            }
-            while (settingsKey.consumeClick()) {
-                openSettings(client);
+            while (clientGuiKey.consumeClick()) {
+                openClientGui(client);
             }
         });
 
@@ -73,22 +67,22 @@ public final class BlazeClient {
             HudManager.render(context, tickDelta);
             KeystrokesRenderer.render(context, tickDelta);
         });
+
+        NotificationManager.show("BlazeMC", "Client v" + VERSION + " loaded");
     }
 
-    public static void openSettings(Minecraft client) {
+    public static void openClientGui(Minecraft client) {
         Screen current = client.screen;
-        if (current instanceof BlazeMainMenuScreen || current == null) {
-            client.setScreen(new com.blazemc.client.gui.screen.BlazeSettingsScreen(current));
-        } else {
-            client.setScreen(new com.blazemc.client.gui.screen.BlazeSettingsScreen(current));
+        if (current instanceof BlazeClientGui) {
+            client.setScreen(null);
+            HudManager.setEditorMode(false);
+            return;
         }
+        HudManager.setEditorMode(true);
+        client.setScreen(new BlazeClientGui(current));
     }
 
-    public static KeyMapping getHudEditorKey() {
-        return hudEditorKey;
-    }
-
-    public static KeyMapping getSettingsKey() {
-        return settingsKey;
+    public static KeyMapping getClientGuiKey() {
+        return clientGuiKey;
     }
 }

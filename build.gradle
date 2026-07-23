@@ -56,3 +56,11 @@ jar {
         rename { "${it}_${project.base.archivesName.get()}" }
     }
 }
+
+remapJar {
+    archiveFileName.set("BlazeMCClient.jar")
+}
+
+sourcesJar {
+    archiveFileName.set("BlazeMCClient-sources.jar")
+}

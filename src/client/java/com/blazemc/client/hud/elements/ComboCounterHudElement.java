@@ -1,18 +1,21 @@
 package com.blazemc.client.hud.elements;
 
 import com.blazemc.client.hud.HudElement;
-import com.blazemc.client.util.SessionTracker;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import com.blazemc.client.util.SessionTracker;
 
-public class ComboCounterHudElement extends HudElement {
-    public ComboCounterHudElement() {
-        super("combo", "Combo Counter", 4, 322);
-        width = 90;
+public final class ComboCounterHudElement extends HudElement {
+    public ComboCounterHudElement(boolean defaultEnabled) {
+        super("combo", "Combo", 4, 24, defaultEnabled);
+        width = 64;
+        height = 16;
     }
+
 
     @Override
     public void render(GuiGraphics graphics, float tickDelta) {
-        drawBackground(graphics);
-        drawText(graphics, "Combo: " + SessionTracker.getCombo());
+        drawPremiumCard(graphics);
+        drawLabel(graphics, "Combo " + SessionTracker.getCombo());
     }
 }

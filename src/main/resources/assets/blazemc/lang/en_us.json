@@ -2,7 +2,7 @@
   "language.blazemc": "BlazeMC",
   "blazemc.menu.singleplayer": "Singleplayer",
   "blazemc.menu.multiplayer": "Multiplayer",
-  "blazemc.menu.mods": "Mods",
+  "blazemc.menu.mods": "Client Menu",
   "blazemc.menu.options": "Options",
   "blazemc.menu.exit": "Exit",
   "blazemc.menu.discord": "Discord",
@@ -27,7 +27,6 @@
   "blazemc.category.advanced": "Advanced",
   "blazemc.mod.enabled": "Enabled",
   "blazemc.mod.disabled": "Disabled",
-  "key.blazemc.hud_editor": "HUD Editor",
-  "key.blazemc.settings": "BlazeMC Settings",
+  "key.blazemc.client_gui": "Open BlazeMC Client",
   "key.categories.blazemc": "BlazeMC"
 }

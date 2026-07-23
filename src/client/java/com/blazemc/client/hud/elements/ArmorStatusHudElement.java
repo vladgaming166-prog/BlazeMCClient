@@ -7,15 +7,15 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 
 public class ArmorStatusHudElement extends HudElement {
-    public ArmorStatusHudElement() {
-        super("armor", "Armor Status", 4, 136);
+    public ArmorStatusHudElement(boolean defaultEnabled) {
+        super("armor", "Armor", 4, 200, defaultEnabled);
         width = 100;
         height = 48;
     }
 
     @Override
     public void render(GuiGraphics graphics, float tickDelta) {
-        drawBackground(graphics);
+        drawPremiumCard(graphics);
         Minecraft client = Minecraft.getInstance();
         if (client.player == null) return;
         EquipmentSlot[] slots = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};

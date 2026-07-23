@@ -3,6 +3,7 @@ package com.blazemc.client.hud;
 import com.blazemc.client.animation.AnimatedFloat;
 import com.blazemc.client.config.BlazeConfig;
 import com.blazemc.client.gui.BlazeTheme;
+import com.blazemc.client.render.BlurRenderer;
 import com.blazemc.client.render.RenderUtil;
 import com.blazemc.client.util.ColorUtil;
 import com.blazemc.client.util.MathUtil;
@@ -15,46 +16,66 @@ public abstract class HudElement {
     protected final String name;
     protected int x;
     protected int y;
-    protected int width = 80;
-    protected int height = 20;
-    protected boolean enabled = true;
+    protected int width = 64;
+    protected int height = 16;
+    protected boolean enabled;
     protected boolean visible = true;
-    protected final AnimatedFloat alphaAnim = new AnimatedFloat(1.0F, 12.0F);
+    protected final AnimatedFloat alphaAnim = new AnimatedFloat(1.0F, 14.0F);
+    protected final AnimatedFloat scaleAnim = new AnimatedFloat(1.0F, 12.0F);
 
-    protected HudElement(String id, String name, int defaultX, int defaultY) {
+    protected HudElement(String id, String name, int defaultX, int defaultY, boolean defaultEnabled) {
         this.id = id;
         this.name = name;
         this.x = defaultX;
         this.y = defaultY;
+        this.enabled = defaultEnabled;
     }
 
     public abstract void render(GuiGraphics graphics, float tickDelta);
 
     public void tick() {
-        alphaAnim.setTarget(visible && enabled ? 1.0F : 0.0F);
-        alphaAnim.update(0.05F);
+        boolean show = visible && enabled;
+        alphaAnim.setTarget(show ? 1.0F : 0.0F);
+        scaleAnim.setTarget(show ? 1.0F : 0.92F);
+        float speed = BlazeConfig.getBoolean("animations.hud_smooth", true) ? 0.08F : 0.2F;
+        alphaAnim.update(speed);
+        scaleAnim.update(speed);
     }
 
-    protected void drawBackground(GuiGraphics graphics) {
+    protected void drawPremiumCard(GuiGraphics graphics) {
         if (alphaAnim.get() < 0.01F) return;
-        int bg = ColorUtil.withAlpha(BlazeTheme.DARK, 0.65F * alphaAnim.get());
-        int border = ColorUtil.withAlpha(BlazeTheme.ACCENT, 0.25F * alphaAnim.get());
-        RenderUtil.fillRounded(graphics, x, y, width, height, 4, bg);
-        RenderUtil.drawRoundedBorder(graphics, x, y, width, height, 4, border);
+        float a = alphaAnim.get();
+        float scale = scaleAnim.get();
+        int cx = x + width / 2;
+        int cy = y + height / 2;
+        int rw = Math.max(24, Math.round(width * scale));
+        int rh = Math.max(14, Math.round(height * scale));
+        int rx = cx - rw / 2;
+        int ry = cy - rh / 2;
+
+        if (BlazeConfig.getBoolean("hud.blur", true)) {
+            BlurRenderer.renderPanelBlur(graphics, rx, ry, rw, rh, BlazeTheme.HUD_RADIUS);
+        }
+        int bg = ColorUtil.withAlpha(BlazeTheme.DARK, 0.45F * a);
+        int border = ColorUtil.withAlpha(BlazeTheme.ACCENT, 0.18F * a);
+        RenderUtil.drawShadow(graphics, rx, ry, rw, rh, BlazeTheme.HUD_RADIUS);
+        RenderUtil.fillRounded(graphics, rx, ry, rw, rh, BlazeTheme.HUD_RADIUS, bg);
+        RenderUtil.drawRoundedBorder(graphics, rx, ry, rw, rh, BlazeTheme.HUD_RADIUS, border);
+        RenderUtil.drawGlow(graphics, rx, ry, rw, rh, BlazeTheme.HUD_RADIUS, BlazeTheme.ACCENT, 0.08F * a);
     }
 
-    protected void drawText(GuiGraphics graphics, String text) {
+    protected void drawLabel(GuiGraphics graphics, String text) {
+        if (alphaAnim.get() < 0.01F) return;
         Minecraft client = Minecraft.getInstance();
-        graphics.drawString(client.font, text, x + 6, y + (height - 8) / 2,
-                ColorUtil.withAlpha(BlazeTheme.TEXT, alphaAnim.get()));
+        int textW = client.font.width(text);
+        int tx = x + (width - textW) / 2;
+        int ty = y + (height - 8) / 2;
+        graphics.drawString(client.font, text, tx, ty, ColorUtil.withAlpha(BlazeTheme.TEXT, alphaAnim.get()));
     }
 
     public boolean mouseClicked(double mx, double my, int button, boolean editorMode) {
         if (!editorMode || !enabled) return false;
-        if (MathUtil.inRect(mx, my, x, y, width, height)) {
-            return true;
-        }
-        return false;
+        return MathUtil.inRect(mx, my, x, y, width, height);
     }
 
     public void drag(double mx, double my, double dx, double dy, boolean editorMode) {
@@ -62,7 +83,7 @@ public abstract class HudElement {
         x += (int) dx;
         y += (int) dy;
         if (BlazeConfig.getBoolean("hud.snap_to_grid", true)) {
-            int grid = BlazeConfig.getInt("hud.grid_size", 4);
+            int grid = BlazeConfig.getInt("hud.grid_size", 8);
             x = MathUtil.snap(x, grid);
             y = MathUtil.snap(y, grid);
         }
@@ -70,8 +91,18 @@ public abstract class HudElement {
     }
 
     public void resize(int dw, int dh) {
-        width = Math.max(40, width + dw);
-        height = Math.max(16, height + dh);
+        width = Math.max(32, width + dw);
+        height = Math.max(14, height + dh);
+    }
+
+    public void resizeTo(int w, int h) {
+        width = w;
+        height = h;
+    }
+
+    public void setPosition(int x, int y) {
+        this.x = x;
+        this.y = y;
     }
 
     public JsonObject toJson() {

@@ -1,18 +1,21 @@
 package com.blazemc.client.hud.elements;
 
 import com.blazemc.client.hud.HudElement;
-import com.blazemc.client.util.SessionTracker;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import com.blazemc.client.util.SessionTracker;
 
-public class ServerIpHudElement extends HudElement {
-    public ServerIpHudElement() {
-        super("server_ip", "Server IP", 4, 366);
-        width = 160;
+public final class ServerIpHudElement extends HudElement {
+    public ServerIpHudElement(boolean defaultEnabled) {
+        super("server_ip", "Server", 4, 320, defaultEnabled);
+        width = 64;
+        height = 16;
     }
+
 
     @Override
     public void render(GuiGraphics graphics, float tickDelta) {
-        drawBackground(graphics);
-        drawText(graphics, SessionTracker.getServerIp());
+        drawPremiumCard(graphics);
+        drawLabel(graphics, SessionTracker.getServerIp());
     }
 }

@@ -8,15 +8,15 @@ import net.minecraft.world.effect.MobEffectInstance;
 import java.util.Collection;
 
 public class PotionEffectsHudElement extends HudElement {
-    public PotionEffectsHudElement() {
-        super("potions", "Potion Effects", 4, 190);
+    public PotionEffectsHudElement(boolean defaultEnabled) {
+        super("potions", "Potions", 4, 220, defaultEnabled);
         width = 120;
         height = 60;
     }
 
     @Override
     public void render(GuiGraphics graphics, float tickDelta) {
-        drawBackground(graphics);
+        drawPremiumCard(graphics);
         Minecraft client = Minecraft.getInstance();
         if (client.player == null) return;
         Collection<MobEffectInstance> effects = client.player.getActiveEffects();

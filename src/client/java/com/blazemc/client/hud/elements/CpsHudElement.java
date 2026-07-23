@@ -1,18 +1,21 @@
 package com.blazemc.client.hud.elements;
 
 import com.blazemc.client.hud.HudElement;
-import com.blazemc.client.util.CpsTracker;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import com.blazemc.client.util.CpsTracker;
 
-public class CpsHudElement extends HudElement {
-    public CpsHudElement() {
-        super("cps", "CPS", 4, 26);
-        width = 90;
+public final class CpsHudElement extends HudElement {
+    public CpsHudElement(boolean defaultEnabled) {
+        super("cps", "CPS", 4, 120, defaultEnabled);
+        width = 64;
+        height = 16;
     }
+
 
     @Override
     public void render(GuiGraphics graphics, float tickDelta) {
-        drawBackground(graphics);
-        drawText(graphics, "CPS: " + CpsTracker.getTotalCps());
+        drawPremiumCard(graphics);
+        drawLabel(graphics, "CPS " + CpsTracker.getTotalCps());
     }
 }

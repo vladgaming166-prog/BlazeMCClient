@@ -4,15 +4,17 @@ import com.blazemc.client.hud.HudElement;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 
-public class FpsHudElement extends HudElement {
-    public FpsHudElement() {
-        super("fps", "FPS", 4, 4);
-        width = 70;
+public final class FpsHudElement extends HudElement {
+    public FpsHudElement(boolean defaultEnabled) {
+        super("fps", "FPS", 4, 100, defaultEnabled);
+        width = 64;
+        height = 16;
     }
+
 
     @Override
     public void render(GuiGraphics graphics, float tickDelta) {
-        drawBackground(graphics);
-        drawText(graphics, "FPS: " + Minecraft.getInstance().getFps());
+        drawPremiumCard(graphics);
+        drawLabel(graphics, "FPS " + Minecraft.getInstance().getFps());
     }
 }
