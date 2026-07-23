@@ -8,9 +8,9 @@ import com.blazemc.client.gui.design.DesignTokens;
  */
 public final class ThemeManager {
     public enum Preset {
-        DARK("Dark", 0xFF17181B),
-        CHARCOAL("Charcoal", 0xFF1C1D21),
-        SLATE("Slate", 0xFF141518);
+        DARK("Dark", 0xFF181818),
+        CHARCOAL("Charcoal", 0xFF141414),
+        SLATE("Slate", 0xFF121212);
 
         public final String label;
         public final int card;

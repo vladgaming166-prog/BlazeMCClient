@@ -1,7 +1,7 @@
 package com.blazemc.client.util;
 
 public final class ColorUtil {
-    public static final int ACCENT = 0xFF32D74B;
+    public static final int ACCENT = 0xFFFFFFFF;
     public static final int DARK = 0xFF1A1A1A;
     public static final int DARKER = 0xFF0D0D0D;
     public static final int GRAY = 0xFF2A2A2A;

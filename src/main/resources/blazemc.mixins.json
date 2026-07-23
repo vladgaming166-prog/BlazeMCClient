@@ -10,7 +10,6 @@
     "InGameHudMixin",
     "KeyboardMixin",
     "MouseMixin",
-    "ClientPlayerEntityMixin",
     "HeldItemRendererMixin",
     "WorldRendererMixin",
     "ChatScreenMixin",

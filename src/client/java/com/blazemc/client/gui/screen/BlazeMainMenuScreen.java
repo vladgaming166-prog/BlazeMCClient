@@ -38,7 +38,7 @@ public class BlazeMainMenuScreen extends TitleScreen {
                 b -> minecraft.stop()));
 
         addRenderableWidget(new BlazeButton(14, height - 30, 64, 20, Component.literal("Discord"),
-                b -> Util.getPlatform().openUri(BlazeConfig.getString("general.discord_url", "https://discord.gg/blazemc"))));
+                b -> Util.getPlatform().openUri(BlazeConfig.getString("general.discord_url", "https://dsc.gg/blazemcro"))));
         addRenderableWidget(new BlazeButton(width - 78, height - 30, 64, 20, Component.literal("News"),
                 b -> {}));
     }

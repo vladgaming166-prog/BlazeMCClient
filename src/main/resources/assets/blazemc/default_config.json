@@ -1,6 +1,6 @@
 {
   "general.enabled": true,
-  "general.discord_url": "https://discord.gg/blazemc",
+  "general.discord_url": "https://dsc.gg/blazemcro",
   "general.auto_save": true,
   "theme.preset": "DARK",
   "theme.custom_color": "",
@@ -20,5 +20,12 @@
   "keystrokes.opacity": 0.9,
   "keystrokes.show_cps": true,
   "keystrokes.blur": false,
+  "crosshair.enabled": true,
+  "crosshair.size": 4,
+  "crosshair.thickness": 1,
+  "crosshair.gap": 2,
+  "crosshair.outline": true,
+  "crosshair.dot": false,
+  "crosshair.dynamic": true,
   "accessibility.reduce_motion": false
 }
